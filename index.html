@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>鱼骨图生成器</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans SC', sans-serif;
+            background-color: #f8fafc;
+        }
+        .fishbone-svg {
+            width: 100%;
+            height: auto;
+            min-height: 600px;
+        }
+        .main-bone {
+            stroke: #334155;
+            stroke-width: 3;
+        }
+        .category-bone {
+            stroke: #475569;
+            stroke-width: 2;
+        }
+        .cause-bone {
+            stroke: #64748b;
+            stroke-width: 1.5;
+        }
+        .category-text {
+            font-size: 16px;
+            font-weight: bold;
+            fill: #1e293b;
+            font-family: 'Noto Sans SC', sans-serif;
+        }
+        .cause-text {
+            font-size: 13px;
+            fill: #334155;
+            cursor: pointer;
+            font-family: 'Noto Sans SC', sans-serif;
+            transition: fill 0.3s ease;
+        }
+        .cause-text:hover {
+            fill: #0ea5e9;
+            font-weight: 500;
+        }
+        .head-text {
+            font-size: 18px;
+            font-weight: bold;
+            fill: #0f172a;
+            font-family: 'Noto Sans SC', sans-serif;
+        }
+        .head-box {
+            fill: #f1f5f9;
+            stroke: #334155;
+            stroke-width: 2;
+        }
+        /* Tooltip styling */
+        #tooltip {
+            position: absolute;
+            background-color: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 14px;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+            max-width: 300px;
+            z-index: 100;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        #tooltip ul {
+            list-style-position: inside;
+            padding-left: 0;
+        }
+        #tooltip li {
+            margin-bottom: 4px;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 p-4 sm:p-6 md:p-8">
+
+    <div class="max-w-7xl mx-auto">
+        <header class="text-center mb-8">
+            <h1 class="text-3xl md:text-4xl font-bold text-slate-900">鱼骨图分析</h1>
+            <p class="mt-2 text-lg text-slate-600">灰尘导致瑕疵识别异常</p>
+        </header>
+
+        <!-- Fishbone Diagram SVG Container -->
+        <div id="fishbone-container" class="bg-white rounded-xl shadow-lg p-4 mb-8 border border-slate-200">
+            <svg id="fishbone-svg" class="fishbone-svg" viewbox="0 0 1200 750"></svg>
+        </div>
+
+        <!-- Tooltip Element -->
+        <div id="tooltip"></div>
+
+        <!-- Input and Control Area -->
+        <div class="bg-white rounded-xl shadow-lg p-6 border border-slate-200">
+            <h2 class="text-2xl font-bold text-slate-900 mb-4">数据源与控制</h2>
+            <p class="text-slate-600 mb-4">在下方文本框中编辑内容，然后点击“更新图表”按钮。将鼠标悬停或点击图中的“原因”分支，可以查看对应的“方法”。</p>
+            <textarea id="data-input" class="w-full h-96 p-4 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 transition duration-150 ease-in-out font-mono text-sm bg-slate-50"># 灰尘导致瑕疵识别异常 —— 鱼骨图（人·机·料·法·环·测）与方法清单
+
+> 目标：用最小清单定位“灰尘→瑕疵识别异常（误报↑/漏检↑/定位偏差↑）”的主要成因，并列出可执行的方法（仅写做什么，不展开方案）。
+
+---
+
+## 人（Man）
+**可能原因**
+- 人员靠近视场 < 1 m，工装/袖口掉纤维  
+- 手持吸尘路径随意，覆盖不一致  
+- 换班/代班导致 SOP 执行波动  
+
+**方法**
+- 地面标识 1 m 禁靠线与站位脚印；班前口头确认  
+- 标准清洁路径卡（边→中，一次过）现场张贴  
+- 班组点检卡：到位→清洁→静稳→拍照逐项勾选  
+- 统一抗静电工装/手套；纸巾禁入
+
+---
+
+## 机（Machine）
+**可能原因**
+- 无风刀/近吸或几何不当；桶吸回落灰  
+- 平台侧面未封、底部开放、内部框架积尘  
+- 相机腔/黑盒有粉化材料、风扇乱流  
+
+**方法**
+- 单侧风刀+近吸支架（刻度/止挡，几何可复现）  
+- 平台两侧透明挡板；底部接尘托盘；内部周清  
+- 相机腔小风量正压（HEPA 末端）；材料换低析出件  
+- 吸头加软质唇口/毛刷圈，降低磨擦起尘
+
+---
+
+## 料（Material）
+**可能原因**
+- 边缘毛丝、胶原微屑；面涂粉化  
+- 盐/填料晶粒；包装/标签纸屑  
+- 含水率低，静电吸附重  
+
+**方法**
+- 上工位修边控毛丝；抽检涂饰粉化  
+- 低黏无尘滚筒轻触一次（仅一次）  
+- 来料/暂存区湿度平衡 45–55%RH；无尘包装替代纸屑源
+
+---
+
+## 法（Method）
+**可能原因**
+- 作业时序混乱；无“静稳窗口”  
+- 停线/回放/换人未触发再清洁  
+- 维护/清洁周期不清  
+
+**方法**
+- 固化“中和→吹→近吸→静稳→拍照”的顺序  
+- 设置静稳 200–300 ms；>2 min 停线或回放触发“快速二连”  
+- 建立日/周维护：喷缝、吸口、托盘、框架清洁频率
+
+---
+
+## 环（Environment）
+**可能原因**
+- 侧向来流带尘；地面/输送带扬尘  
+- 低湿度（静电）；灯光眩点  
+
+**方法**
+- 侧面刷条/空气幕限制来流；地面与带体定时清扫  
+- 维持 45–55%RH；统一灯具角度/偏振设定
+
+---
+
+## 测（Measurement）
+**可能原因**
+- 算法阈值/参数不一致，尘点统计口径不同  
+- 曝光/增益漂移；抽样偏差；无 SPC 监控  
+
+**方法**
+- 统一图像计数参数（如 *Image_Params_P1*）做尘点统计  
+- 锁定曝光/增益；上/下游等速采样  
+- 建 p/u/Xbar-R 控制图；两位审图一致性 κ ≥ 0.8
+</textarea>
+            <div class="mt-4 text-center">
+                <button id="update-btn" class="bg-sky-500 hover:bg-sky-600 text-white font-bold py-2 px-6 rounded-lg transition duration-300 ease-in-out shadow-md hover:shadow-lg">
+                    更新图表
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const svgNS = "http://www.w3.org/2000/svg";
+
+        function parseData(text) {
+            const sections = text.split('---').map(s => s.trim());
+            const data = {
+                problem: sections[0].split('——')[0].replace('#', '').trim(),
+                categories: []
+            };
+
+            sections.slice(1).forEach(section => {
+                if (!section.startsWith('##')) return;
+
+                const lines = section.split('\n');
+                const titleMatch = lines[0].match(/##\s*(.*)/);
+                if (!titleMatch) return;
+
+                const category = {
+                    name: titleMatch[1].trim(),
+                    causes: [],
+                    methods: []
+                };
+
+                let currentList = null;
+                lines.forEach(line => {
+                    if (line.includes('**可能原因**')) {
+                        currentList = 'causes';
+                    } else if (line.includes('**方法**')) {
+                        currentList = 'methods';
+                    } else if (line.startsWith('-') && currentList) {
+                        category[currentList].push(line.replace('-', '').trim());
+                    }
+                });
+                
+                if(category.causes.length > 0) {
+                    data.categories.push(category);
+                }
+            });
+            return data;
+        }
+
+        function drawFishbone(data) {
+            const svg = document.getElementById('fishbone-svg');
+            svg.innerHTML = ''; // Clear previous diagram
+
+            const width = 1200;
+            const height = 750;
+            const midY = height / 2;
+            const mainBoneStartX = 100;
+            const mainBoneEndX = 1050;
+
+            // Draw main bone (spine)
+            const mainBone = document.createElementNS(svgNS, 'line');
+            mainBone.setAttribute('x1', mainBoneStartX);
+            mainBone.setAttribute('y1', midY);
+            mainBone.setAttribute('x2', mainBoneEndX);
+            mainBone.setAttribute('y2', midY);
+            mainBone.setAttribute('class', 'main-bone');
+            svg.appendChild(mainBone);
+
+            // Draw head
+            const headBox = document.createElementNS(svgNS, 'rect');
+            headBox.setAttribute('x', mainBoneEndX);
+            headBox.setAttribute('y', midY - 40);
+            headBox.setAttribute('width', 140);
+            headBox.setAttribute('height', 80);
+            headBox.setAttribute('class', 'head-box');
+            svg.appendChild(headBox);
+
+            const headText = document.createElementNS(svgNS, 'text');
+            headText.setAttribute('x', mainBoneEndX + 70);
+            headText.setAttribute('y', midY);
+            headText.setAttribute('text-anchor', 'middle');
+            headText.setAttribute('alignment-baseline', 'central');
+            headText.setAttribute('class', 'head-text');
+            
+            // Wrap text in head
+            const problemWords = data.problem.split(/(?=[，、；])/);
+            let tspanY = midY - (problemWords.length > 1 ? 10 : 0);
+            problemWords.forEach((word, index) => {
+                const tspan = document.createElementNS(svgNS, 'tspan');
+                tspan.setAttribute('x', mainBoneEndX + 70);
+                tspan.setAttribute('dy', index > 0 ? '1.2em' : 0);
+                tspan.textContent = word.trim();
+                headText.appendChild(tspan);
+            });
+            svg.appendChild(headText);
+
+
+            // Draw category bones
+            const topCategories = data.categories.filter((_, i) => i % 2 === 0);
+            const bottomCategories = data.categories.filter((_, i) => i % 2 !== 0);
+
+            drawCategoryGroup(svg, topCategories, true, { width, height, mainBoneStartX, mainBoneEndX });
+            drawCategoryGroup(svg, bottomCategories, false, { width, height, mainBoneStartX, mainBoneEndX });
+        }
+
+        function drawCategoryGroup(svg, categories, isTop, dims) {
+            const { width, height, mainBoneStartX, mainBoneEndX } = dims;
+            const midY = height / 2;
+            const numCategories = categories.length;
+            const spacing = (mainBoneEndX - mainBoneStartX - 100) / numCategories;
+            const angle = isTop ? -45 : 45;
+            const yOffset = isTop ? -200 : 200;
+            const textYOffset = isTop ? -15 : 25;
+            const causeYOffset = isTop ? -1 : 1;
+            const causeTextYOffset = isTop ? -5 : 15;
+
+            categories.forEach((category, i) => {
+                const startX = mainBoneStartX + 50 + i * spacing + spacing / 2;
+                const endX = startX + 150;
+                const endY = midY + yOffset;
+
+                // Category Bone
+                const catBone = document.createElementNS(svgNS, 'line');
+                catBone.setAttribute('x1', startX);
+                catBone.setAttribute('y1', midY);
+                catBone.setAttribute('x2', endX);
+                catBone.setAttribute('y2', endY);
+                catBone.setAttribute('class', 'category-bone');
+                svg.appendChild(catBone);
+
+                // Category Text
+                const catText = document.createElementNS(svgNS, 'text');
+                catText.setAttribute('x', endX);
+                catText.setAttribute('y', endY + textYOffset);
+                catText.setAttribute('text-anchor', 'middle');
+                catText.setAttribute('class', 'category-text');
+                catText.textContent = category.name;
+                svg.appendChild(catText);
+
+                // Cause Bones
+                const causeSpacing = 150 / (category.causes.length + 1);
+                category.causes.forEach((cause, j) => {
+                    const causeStartX = endX - (j + 1) * causeSpacing;
+                    const causeStartY = endY - (j + 1) * causeSpacing * (isTop ? -1 : 1) * Math.tan(Math.PI / 4);
+                    const causeEndX = causeStartX + (isTop ? -80 : 80);
+                    
+                    const causeBone = document.createElementNS(svgNS, 'line');
+                    causeBone.setAttribute('x1', causeStartX);
+                    causeBone.setAttribute('y1', causeStartY);
+                    causeBone.setAttribute('x2', causeEndX);
+                    causeBone.setAttribute('y2', causeStartY);
+                    causeBone.setAttribute('class', 'cause-bone');
+                    svg.appendChild(causeBone);
+                    
+                    const causeText = document.createElementNS(svgNS, 'text');
+                    causeText.setAttribute('x', causeEndX + (isTop ? -5 : 5));
+                    causeText.setAttribute('y', causeStartY + 4);
+                    causeText.setAttribute('text-anchor', isTop ? 'end' : 'start');
+                    causeText.setAttribute('class', 'cause-text');
+                    causeText.textContent = cause;
+                    
+                    // Add tooltip data
+                    causeText.dataset.methods = `<strong>${category.name}方法:</strong><ul>${category.methods.map(m => `<li>- ${m}</li>`).join('')}</ul>`;
+                    svg.appendChild(causeText);
+                });
+            });
+        }
+        
+        // Tooltip logic
+        const tooltip = document.getElementById('tooltip');
+        document.addEventListener('mouseover', function(e) {
+            if (e.target.classList.contains('cause-text')) {
+                tooltip.innerHTML = e.target.dataset.methods;
+                tooltip.style.opacity = '1';
+                
+                const rect = e.target.getBoundingClientRect();
+                const tooltipRect = tooltip.getBoundingClientRect();
+
+                let left = e.pageX + 15;
+                let top = e.pageY + 15;
+
+                if (left + tooltipRect.width > window.innerWidth) {
+                    left = e.pageX - tooltipRect.width - 15;
+                }
+                if (top + tooltipRect.height > window.innerHeight) {
+                    top = e.pageY - tooltipRect.height - 15;
+                }
+                
+                tooltip.style.left = `${left}px`;
+                tooltip.style.top = `${top}px`;
+            }
+        });
+
+        document.addEventListener('mouseout', function(e) {
+            if (e.target.classList.contains('cause-text')) {
+                tooltip.style.opacity = '0';
+            }
+        });
+        
+        document.addEventListener('mousemove', function(e) {
+            if (tooltip.style.opacity === '1') {
+                const tooltipRect = tooltip.getBoundingClientRect();
+                let left = e.pageX + 15;
+                let top = e.pageY + 15;
+
+                if (left + tooltipRect.width > window.innerWidth) {
+                    left = e.pageX - tooltipRect.width - 15;
+                }
+                 if (top + tooltipRect.height > window.innerHeight) {
+                    top = e.pageY - tooltipRect.height - 15;
+                }
+
+                tooltip.style.left = `${left}px`;
+                tooltip.style.top = `${top}px`;
+            }
+        });
+
+
+        // Initial Draw
+        function initialize() {
+            const initialText = document.getElementById('data-input').value;
+            const initialData = parseData(initialText);
+            drawFishbone(initialData);
+        }
+
+        // Update Button
+        document.getElementById('update-btn').addEventListener('click', initialize);
+
+        // Run on load
+        window.onload = initialize;
+        window.onresize = initialize; // Redraw on resize to keep it centered
+    </script>
+</body>
+</html>
